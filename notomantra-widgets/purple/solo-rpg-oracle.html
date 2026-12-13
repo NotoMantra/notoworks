@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask the oracle widget</title>
+<meta name="claude:search" content="Solo RPG yes or no oracle widget: ask a question, set the odds, roll for yes, no, and or but answers, with random events on doubles and an event generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#9065B0,#9D68D3);--line:light-dark(rgba(144,101,176,.32),rgba(157,104,211,.40));--soft:light-dark(rgba(144,101,176,.08),rgba(157,104,211,.13));--soft2:light-dark(rgba(144,101,176,.15),rgba(157,104,211,.22));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px;cursor:pointer}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top .go{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c)}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.set{display:none;margin:0 0 12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:center}
+.set.on{display:flex}
+.in{font:16px Inter,system-ui,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);min-height:40px}
+.in:focus{outline:2px solid var(--c);outline-offset:0;border-color:transparent}
+select.in option{color:#37352F;background:#fff}
+textarea.in{width:100%;resize:vertical;line-height:1.5}
+.n{width:84px}.w{flex:1}
+.btn{font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.p{background:var(--c);color:var(--on)}
+.btn.p:hover{opacity:.9}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:12px}
+.btn.x{border-color:var(--line);color:var(--mute)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:10px}
+.lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--mute)}
+.acc{color:var(--c);font-weight:600}
+.big{font:600 40px/1.1 Lora,Georgia,serif;color:var(--c)}
+.box{padding:12px;border:1px solid var(--line);border-radius:10px}
+.bar{height:6px;border-radius:6px;background:var(--soft2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+ul.list li .grow{flex:1}
+.empty{color:var(--mute);font-size:13px;padding:6px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 13px Inter,system-ui,sans-serif;padding:6px 10px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--c);border-color:var(--c);color:var(--on)}
+.ring{display:block}
+.ring .bg{stroke:var(--soft2)}.ring .fg{stroke:var(--c);transition:stroke-dashoffset .4s}
+.ring text{fill:var(--c);font:600 20px Lora,Georgia,serif}
+.ring .rs{fill:var(--mute);font:500 11px Inter,system-ui,sans-serif}
+.chk{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0;cursor:pointer}
+.chk:checked{background:var(--c)}
+.chk:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done{color:var(--mute);text-decoration:line-through}
+.del{flex:none;border:none;background:none;color:var(--mute);cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:6px}
+.del:hover{background:var(--soft);color:var(--c)}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer;transition:background .15s}
+.tile b{color:var(--c)}
+.tile:hover{background:var(--soft2)}
+.tile .go{flex:none;font-weight:600;color:var(--c)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (max-width:420px){h1{font-size:26px}.big{font-size:34px}.bot{flex-wrap:wrap}.chip{padding:8px 12px}}
+
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" href="https://notomantra.gumroad.com/l/dnd-game-master-os-campaign-manager" target="_blank" rel="noopener"><span id="tipText"></span><span class="go">Pro →</span></a>
+  <div class="mid">
+    <div class="head">
+      <div><h1 id="h">Ask the oracle</h1><div class="sub" id="sub"></div></div>
+      
+    </div>
+    <div class="stack" id="tool">
+    <input class="in" id="q" placeholder="Your yes or no question">
+    <div class="seg" id="sO"></div>
+    <div class="row"><button class="btn p" id="ask">Ask</button><button class="btn" id="ev">Random event</button></div>
+    <div class="box" id="out" style="display:none"><div class="lbl" id="oq"></div><div class="acc" id="oa" style="font:600 24px/1.2 Lora,Georgia,serif"></div><div class="muted" id="oe" style="margin-top:4px"></div></div>
+    <ul class="list" id="hl"></ul>
+  </div>
+  </div>
+  <div class="bot">
+    <a class="tile" href="https://notomantra.gumroad.com/l/dnd-game-master-os-campaign-manager" target="_blank" rel="noopener"><span id="tileText"></span><span class="go">See Pro →</span></a>
+  </div>
+</div>
+<script>
+{
+const PRO="https://notomantra.gumroad.com/l/dnd-game-master-os-campaign-manager";
+const K="nm-solo-rpg-oracle";
+const TIPS=["Ask yes or no questions about what your character would not know yet.","When the oracle says \"but\", add a complication you did not see coming.","Keep a short list of open threads and NPCs. Random events pull from them.","Set the odds before you roll, not after you see the result.","If an answer makes no sense, read it as a clue, not a mistake.","Journal in short lines. You are playing, not writing a novel yet.","End each session with one unanswered question.","Let the dice surprise you. That is the point of playing solo."];
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
+let s=load();
+const save=()=>store(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const usd=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=d=>{const x=typeof d==='string'?new Date(d+'T00:00'):d;return x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const mmss=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const ring=(pct,top,bottom,size)=>{size=size||120;const r=size/2-9,c=2*Math.PI*r,o=c*(1-Math.max(0,Math.min(1,pct)));return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+esc(top+' '+(bottom||''))+'"><circle class="bg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="9"/><circle class="fg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+o+'" transform="rotate(-90 '+size/2+' '+size/2+')"/><text x="50%" y="'+(bottom?'47%':'54%')+'" text-anchor="middle">'+esc(top)+'</text>'+(bottom?'<text class="rs" x="50%" y="64%" text-anchor="middle">'+esc(bottom)+'</text>':'')+'</svg>'};
+const segH=(name,labels,cur)=>labels.map((l,i)=>'<button type="button" data-seg="'+name+'" data-i="'+i+'"'+(i===cur?' class="on"':'')+'>'+esc(l)+'</button>').join('');
+const on=(root,ev,sel,fn)=>root.addEventListener(ev,e=>{const t=e.target.closest(sel);if(t&&root.contains(t))fn(t,e)});
+const use=()=>{s._u=s._u||[];const t=today();if(!s._u.includes(t)){s._u.push(t);save()}};
+const uses=()=>(s._u||[]).length;
+const W={render(){},stat(){return ''},pro(){return 'Pro keeps all of this in one connected Notion system'}};
+let tipStart=Math.floor(Date.now()/864e5);
+function paint(){
+  const h=new Date().getHours();
+  const greet=h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[(tipStart+Math.floor(Date.now()/3e4))%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+esc(tip);
+  $('tileText').innerHTML=uses()<3?W.stat():esc(W.pro());
+}
+function refresh(){W.render();paint()}
+if($('gear'))$('gear').addEventListener('click',()=>{$('set').classList.toggle('on');if(W.openSet)W.openSet()});
+
+const ODDS=[['Very unlikely',15],['Unlikely',30],['50/50',50],['Likely',70],['Very likely',85],['Near certain',95]];
+const FOCUS=['A remote event','An NPC acts','A new NPC appears','Move toward a thread','Move away from a thread','Close a thread','Something bad for you','Something good for you','An ambiguous event','Something bad for an NPC','Something good for an NPC'];
+const ACT=['Betray','Protect','Reveal','Hide','Chase','Abandon','Bargain','Break','Discover','Delay','Attack','Heal','Steal','Summon','Warn','Trap','Rescue','Follow','Ruin','Celebrate'];
+const SUBJ=['a secret','an old ally','the weather','a debt','a map','power','a stranger','the past','a weapon','home','a promise','the law','a rumor','food','a door','a letter','an enemy','magic','money','a child'];
+s.o=s.o==null?2:s.o;s.h=s.h||[];let cur=null;
+const ev=()=>pick(FOCUS)+': '+pick(ACT).toLowerCase()+' '+pick(SUBJ);
+function ask(){const q=$('q').value.trim()||'Untitled question',ch=ODDS[s.o][1],r=1+Math.floor(Math.random()*100);let a;
+  if(r<=ch){a=r<=Math.ceil(ch/5)?'Yes, and':r>ch-5?'Yes, but':'Yes'}else{a=r>100-Math.ceil((100-ch)/5)?'No, and':r<=ch+5?'No, but':'No'}
+  const dbl=r<100&&r>10&&r%11===0;cur={q,a,r,o:ODDS[s.o][0],e:dbl?ev():''};s.h.unshift(cur);s.h=s.h.slice(0,10);$('q').value='';use();save();refresh()}
+W.render=function(){
+  $('sub').textContent='Odds: '+ODDS[s.o][0]+' · '+plural(s.h.length,'answer')+' in your log';
+  $('sO').innerHTML=segH('o',ODDS.map(x=>x[0]),s.o);
+  $('out').style.display=cur?'block':'none';
+  if(cur){$('oq').textContent=cur.q;$('oa').textContent=cur.a;$('oe').textContent=(cur.r?'Rolled '+cur.r+' at '+cur.o.toLowerCase()+' odds. ':'')+(cur.e?'Random event! '+cur.e+'.':'')}
+  $('hl').innerHTML=s.h.slice(1,6).map(x=>'<li><span class="grow">'+esc(x.q)+(x.e?'<br><span class="muted">Event: '+esc(x.e)+'</span>':'')+'</span><b class="acc">'+esc(x.a)+'</b></li>').join('');
+};
+W.stat=()=>s.h.length?'Last answer: <b>'+esc(s.h[0].a)+'</b> · <b>'+plural(s.h.length,'roll')+'</b> logged':'Ask your first question to <b>start a scene</b>';
+W.pro=()=>'Pro turns your oracle rolls into session logs, threads and NPC lists for your solo campaign';
+on($('sO'),'click','[data-seg]',b=>{s.o=+b.dataset.i;save();refresh()});
+$('ask').addEventListener('click',ask);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+$('ev').addEventListener('click',()=>{cur={q:'Random event',a:'Event',r:0,o:'',e:ev()};s.h.unshift(cur);s.h=s.h.slice(0,10);use();save();refresh()});
+refresh();setInterval(paint,30000);
+}
+</script>
+</body>
+</html>
