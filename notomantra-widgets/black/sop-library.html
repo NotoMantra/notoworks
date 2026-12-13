@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOP Runner widget</title>
+<meta name="claude:search" content="Step-by-step SOP runner that ticks through a process one step at a time. A small embeddable widget for a free NotoMantra Notion template, in an outlined black card on a transparent background with a tip strip and an upgrade tile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#37352F,#D4D4D4);--line:light-dark(rgba(55,53,47,.24),rgba(212,212,212,.30));--soft:light-dark(rgba(55,53,47,.06),rgba(212,212,212,.10));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px;cursor:pointer}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top span:last-child{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font:600 30px/1.15 Lora,Georgia,serif;color:var(--c);overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:14px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);border-radius:6px;transition:width .3s}
+.tool{margin-top:14px;display:grid;gap:10px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.checks label{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0;cursor:pointer}
+input[type=checkbox]:checked{background:var(--c)}
+input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.fld{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.in{width:100%;font:16px Inter,system-ui,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink)}
+textarea.in{resize:vertical;min-height:84px;line-height:1.45}
+select.in{appearance:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 13px Inter,system-ui,sans-serif;padding:9px 14px;min-height:40px;border-radius:9px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer}
+.btn.solid{background:var(--c);color:var(--on)}
+.btn.grow{flex:1}
+.btn:disabled{opacity:.45;cursor:default}
+.out{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font-size:13px}
+.out .r{display:flex;justify-content:space-between;gap:10px}
+.out .r b{color:var(--c);font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+.note b{color:var(--c)}
+.big{font:600 19px/1.35 Lora,Georgia,serif;color:var(--c)}
+.rows li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.rows li .grow{flex:1}
+.rows li .t{font-weight:600;color:var(--c)}
+.pill{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--c)}
+.pill.hot{background:var(--c);color:var(--on);border-color:var(--c)}
+.x{flex:none;border:none;background:none;color:var(--mute);cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:6px}
+.x:hover{background:var(--soft);color:var(--c)}
+.ringrow{display:flex;align-items:center;gap:14px}
+.ring{flex:none}
+.ring circle{fill:none;stroke-width:7}
+.ring .bg{stroke:var(--soft)}
+.ring .fg{stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .4s}
+.ring text{fill:var(--c);font:600 15px Inter,system-ui,sans-serif}
+.dots{display:grid;grid-template-columns:repeat(12,minmax(0,22px));justify-content:start;gap:8px}
+.dots i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line)}
+.dots i.on{background:var(--c);border-color:var(--c)}
+.set{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.set.on{display:flex}
+.set .fld{flex:1 1 160px}
+.set .wide{flex-basis:100%}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:flex;align-items:center;min-height:44px;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer}
+.tile b{color:var(--c)}
+.tile:hover{outline:1px solid var(--line)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" id="tip" href="https://notomantra.gumroad.com/l/agency-os" target="_blank" rel="noopener"><span id="tipText">Hello.</span><span>Pro →</span></a>
+  <div class="mid">
+    <div class="head">
+      <div><h1 id="h"></h1><div class="sub" id="sub"></div></div>
+      <button class="gear" id="gear" aria-label="Settings">⚙</button>
+    </div>
+    <div class="tool"><select class="in" id="pick" aria-label="Choose a process"></select>
+<div class="out"><div class="note" id="pos"></div><div class="big" id="cur"></div></div>
+<div class="bar" style="margin:0"><i id="bar"></i></div>
+<div class="btns"><button class="btn" id="prev">Back</button><button class="btn solid grow" id="next">Done, next step</button></div></div>
+    <div class="set" id="set"><label class="fld">New SOP name<input class="in" id="sn" placeholder="e.g. Launch a client website"></label>
+<label class="fld wide">Steps, one per line<textarea class="in" id="ss" placeholder="Run a final link check&#10;Point the domain&#10;Send the launch email"></textarea></label>
+<div class="btns"><button class="btn" id="saveSop">Save SOP</button><button class="btn" id="delSop">Delete current SOP</button></div></div>
+  </div>
+  <div class="bot">
+    <a class="tile" id="tile" href="https://notomantra.gumroad.com/l/agency-os" target="_blank" rel="noopener">See Pro →</a>
+  </div>
+</div>
+<script>
+{
+const PRO='https://notomantra.gumroad.com/l/agency-os';
+const TIPS=["Write an SOP the third time you do a task, not the first.","Start every step with a verb. \"Export the report\" beats \"Report export\".","Record a quick screen video and link it next to the hardest step.","Give every SOP one owner who keeps it current.","If someone asks you a question an SOP should answer, update the SOP.","Keep each step to one action. Split anything with \"and then\".","Add a \"done looks like\" line at the end so nobody guesses.","Review your top five SOPs every quarter. Tools change fast.","Name SOPs by the outcome, like \"Send a monthly report\", so they are easy to find."];
+const K='nm-sop-library';
+
+const $=id=>document.getElementById(id);
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=x=>{try{localStorage.setItem(K,JSON.stringify(x))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(i,n)=>{const d=new Date(i+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const md=i=>{const p=String(i).split('-');return p[1]+'/'+p[2]};
+const mdy=i=>{const p=String(i).split('-');return p[1]+'/'+p[2]+'/'+p[0]};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const usd=(n,d)=>{d=d||0;n=Number(n)||0;return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const int=n=>Math.round(Number(n)||0).toLocaleString('en-US');
+const plural=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
+const ring=p=>{p=Math.max(0,Math.min(100,p));const c=2*Math.PI*30;return '<svg class="ring" width="76" height="76" viewBox="0 0 76 76" aria-label="'+p+' percent"><circle class="bg" cx="38" cy="38" r="30"/><circle class="fg" cx="38" cy="38" r="30" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-p/100)).toFixed(1)+'" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">'+p+'%</text></svg>'};
+const check=(i,label,on)=>'<li><label><input type="checkbox" data-i="'+i+'"'+(on?' checked':'')+'><span>'+esc(label)+'</span></label></li>';
+let s=load();if(!Array.isArray(s._d))s._d=[];if(!s.v)s.v={};
+const use=()=>{const t=today();if(!s._d.includes(t))s._d.push(t);store(s)};
+const used=()=>s._d.length;
+const fields=(defs)=>{Object.keys(defs).forEach(id=>{const el=$(id);if(!el)return;el.value=(s.v[id]!=null&&s.v[id]!=='')?s.v[id]:defs[id];el.addEventListener('input',()=>{s.v[id]=el.value;store(s);all()});el.addEventListener('change',()=>{use();all()})})};
+const val=(id,def)=>{const el=$(id);return el?el.value:def};
+
+let W={};
+function shell(){
+  const h=new Date().getHours();
+  const greet=h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+esc(tip);
+  const tile=$('tile');tile.href=PRO;
+  tile.innerHTML=used()<3?'<span>'+W.stat()+' See Pro <b>→</b></span>':'<span>'+W.pro()+' <b>→</b></span>';
+}
+function all(){W.render();shell()}
+
+const DEF=[
+ {n:'Publish a client blog post',st:['Proofread the final draft','Add the title, meta description and URL','Add images with alt text','Add two or three internal links','Schedule or publish the post','Send the live link to the client','Log it in the content tracker']},
+ {n:'Send a monthly client report',st:['Pull last month\'s numbers','Compare them with the month before','Write three key takeaways','Add the plan for next month','Export the report as a PDF','Email it to the client']},
+ {n:'Offboard a finished client',st:['Send the final files','Send the final invoice','Remove your access to their tools','Archive the project folder','Ask for a testimonial','Set a check-in for 90 days out']}
+];
+if(!Array.isArray(s.sops)||!s.sops.length){s.sops=DEF;s.sel=0;s.at=0;s.runs=0;store(s)}
+W={
+  render(){
+    if(s.sel>=s.sops.length)s.sel=0;
+    const sop=s.sops[s.sel],n=sop.st.length,at=Math.min(s.at||0,n);
+    $('pick').innerHTML=s.sops.map((o,i)=>'<option value="'+i+'"'+(i===s.sel?' selected':'')+'>'+esc(o.n)+'</option>').join('');
+    if(at>=n){$('h').textContent='Done';$('pos').textContent='All '+n+' steps complete';$('cur').textContent='Process finished. Nice work.';$('next').textContent='Run it again'}
+    else{$('h').textContent='Step '+(at+1)+' of '+n;$('pos').textContent='Up next';$('cur').textContent=sop.st[at];$('next').textContent=at===n-1?'Done, finish':'Done, next step'}
+    $('sub').textContent=sop.n+' · run '+plural(s.runs||0,'time');
+    $('bar').style.width=(at/n*100)+'%';
+    $('prev').disabled=at===0;
+  },
+  stat(){return 'Processes finished here: <b>'+(s.runs||0)+'</b>.'},
+  pro(){return 'Pro gives every SOP an owner, a version history and links to the projects that use it'}
+};
+$('pick').addEventListener('change',()=>{s.sel=+$('pick').value;s.at=0;store(s);all()});
+$('next').addEventListener('click',()=>{const n=s.sops[s.sel].st.length;if(s.at>=n){s.at=0}else{s.at++;if(s.at===n)s.runs=(s.runs||0)+1}use();all()});
+$('prev').addEventListener('click',()=>{if(s.at>0){s.at--;store(s);all()}});
+$('saveSop').addEventListener('click',()=>{const n=$('sn').value.trim(),st=$('ss').value.split('\n').map(x=>x.trim()).filter(Boolean);if(n&&st.length){s.sops.push({n,st});s.sel=s.sops.length-1;s.at=0;$('sn').value='';$('ss').value='';$('set').classList.remove('on');use();all()}});
+let armed=false;
+$('delSop').addEventListener('click',()=>{const b=$('delSop');if(s.sops.length<2){b.textContent='Keep at least one SOP';setTimeout(()=>{b.textContent='Delete current SOP'},1500);return}if(!armed){armed=true;b.textContent='Tap again to delete';setTimeout(()=>{armed=false;b.textContent='Delete current SOP'},3000);return}armed=false;b.textContent='Delete current SOP';s.sops.splice(s.sel,1);s.sel=0;s.at=0;store(s);all()});
+
+if($('gear'))$('gear').addEventListener('click',()=>{$('set').classList.toggle('on');if(W.openSet)W.openSet()});
+all();
+setInterval(()=>{if(W.tick)W.tick();shell()},60000);
+}
+</script>
+</body>
+</html>

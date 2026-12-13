@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baking Recipe Journal widget</title>
+<meta name="claude:search" content="A small embeddable widget for a free Notion baking recipe journal. A recipe scaler converts your ingredient amounts from one pan size to another using the pan area, with mixed fractions. Outlined brown card on a transparent background with a tip strip and an upgrade tile. Also called a pan size converter or baking recipe resizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#9F6B53,#BA856F);--line:light-dark(rgba(159,107,83,.32),rgba(186,133,111,.38));--soft:light-dark(rgba(159,107,83,.08),rgba(186,133,111,.12));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919);--bad:light-dark(#C4554D,#E06C64)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top span:last-child{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c)}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:14px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li label,.item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.item{cursor:default}
+li input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0}
+li input[type=checkbox]:checked{background:var(--c)}
+li input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li input[type=checkbox]:checked+span{color:var(--mute);text-decoration:line-through}
+.grow{flex:1}
+.set{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.set.on{display:flex}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+option{background:Canvas;color:CanvasText}
+textarea{width:100%;resize:vertical}
+.f{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.f input,.f select{width:100%}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:440px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+button{font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer;min-height:38px}
+button.p{background:var(--c);color:var(--on)}
+button.x{border:none;min-height:30px;padding:2px 8px;color:var(--mute);font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mt{margin-top:12px}
+.muted{color:var(--mute);font-size:13px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.big{font:600 24px/1.15 Lora,Georgia,serif;color:var(--c)}
+.k{font-size:12px;color:var(--mute)}
+.bad{color:var(--bad)}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:block;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer}
+.tile b{color:var(--c)}
+.tile:hover{outline:1px solid var(--line)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+
+.out{display:grid;gap:4px;margin-top:10px}
+.out div{display:flex;gap:10px;padding:6px 10px;border-radius:8px;background:var(--soft)}
+.out b{min-width:70px;color:var(--c)}
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" id="tip" href="https://notomantra.gumroad.com/l/bakery-business-os" target="_blank" rel="noopener"><span id="tipText">Hello. Tip loading</span><span>Pro →</span></a>
+  <div class="mid">
+<div class="head">
+  <div><h1 id="fx">x 1</h1><div class="sub" id="sub">scale factor</div></div>
+</div>
+<div class="g2 mt">
+  <label class="f">Recipe pan<select id="from"></select></label>
+  <label class="f">Your pan<select id="to"></select></label>
+</div>
+<label class="f mt">Ingredients, one per line<textarea id="ing" rows="5"></textarea></label>
+<div class="out" id="out"></div>
+  </div>
+  <div class="bot">
+    <a class="tile" id="tile" href="https://notomantra.gumroad.com/l/bakery-business-os" target="_blank" rel="noopener"></a>
+  </div>
+</div>
+<script>
+{
+const PRO="https://notomantra.gumroad.com/l/bakery-business-os";
+const TIPS=["Weigh flour instead of scooping. A cup can vary by 30 grams.","Scaling up? Check doneness later. Deeper pans bake slower.","Keep pan depth the same when you scale, or adjust bake time.","Round eggs to the nearest whole and add a splash of milk if short.","Note your oven's real temperature. Most run hot or cold.","Write the result on every bake: texture, rise, what you'd change.","Scale leavening a little less than the rest for big pans.","Room temperature butter and eggs mix smoother. Plan an hour ahead."];
+const K="nm-recipe-scaler";
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(i,n)=>{const d=new Date(i+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+const daysTo=i=>Math.round((new Date(i+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const md=i=>{const p=String(i).split('-');return p.length===3?p[1]+'/'+p[2]+'/'+p[0]:''};
+const mdShort=i=>{const p=String(i).split('-');return p.length===3?p[1]+'/'+p[2]:''};
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const money=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const $=id=>document.getElementById(id);
+let s=load();if(!Array.isArray(s.days))s.days=[];
+const save=()=>store(s);
+const used=()=>{const t=today();if(!s.days.includes(t))s.days.push(t);save();tileDraw()};
+let STAT=()=>'',PROLINE=()=>'',DRAW=()=>{},TICK=()=>{},OPENSET=()=>{};
+const PANS=[['6 in round',Math.PI*9],['8 in round',Math.PI*16],['9 in round',Math.PI*20.25],['10 in round',Math.PI*25],['8 in square',64],['9 in square',81],['9 x 5 in loaf',45],['11 x 7 in pan',77],['9 x 13 in pan',117],['Half sheet, 18 x 13 in',234]];
+if(s.from==null)s.from=1;if(s.to==null)s.to=8;
+if(s.ing==null)s.ing='2 1/4 cups all-purpose flour\n1 cup sugar\n1/2 cup butter, softened\n2 eggs\n1 tsp baking soda\n1 cup buttermilk';
+const opts=PANS.map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('');$('from').innerHTML=opts;$('to').innerHTML=opts;
+const parseQ=t=>{let m=t.match(/^\s*(\d+)\s+(\d+)\/(\d+)\s*(.*)$/);if(m)return [+m[1]+m[2]/m[3],m[4]];m=t.match(/^\s*(\d+)\/(\d+)\s*(.*)$/);if(m)return [m[1]/m[2],m[3]];m=t.match(/^\s*(\d*\.?\d+)\s*(.*)$/);if(m)return [+m[1],m[2]];return [null,t]};
+const fr=x=>{if(x>=20)return String(Math.round(x));const e=Math.round(x*8),w=Math.floor(e/8),r=e%8;const f=['','1/8','1/4','3/8','1/2','5/8','3/4','7/8'][r];return w?(f?w+' '+f:String(w)):(f||'a pinch of')};
+const fac=()=>PANS[s.to][1]/PANS[s.from][1];
+const an=t=>(/^(8|11|18)\b/.test(t)?'an ':'a ')+t;
+DRAW=()=>{$('from').value=s.from;$('to').value=s.to;if(document.activeElement!==$('ing'))$('ing').value=s.ing;
+  const f=fac();$('fx').textContent='x '+(Math.round(f*100)/100);
+  $('sub').textContent='from '+an(PANS[s.from][0])+' to '+an(PANS[s.to][0])+(f>1.05?'. Check doneness a little later.':f<0.95?'. Check doneness a little sooner.':'.');
+  $('out').innerHTML=s.ing.split('\n').filter(l=>l.trim()).map(l=>{const q=parseQ(l);return '<div><b>'+(q[0]==null?'':fr(q[0]*f))+'</b><span>'+esc(q[1])+'</span></div>'}).join('')};
+$('from').addEventListener('change',e=>{s.from=+e.target.value;used();DRAW()});
+$('to').addEventListener('change',e=>{s.to=+e.target.value;used();DRAW()});
+$('ing').addEventListener('input',e=>{s.ing=e.target.value;save();DRAW()});
+STAT=()=>'Scaling <b>x '+(Math.round(fac()*100)/100)+'</b> to '+an(PANS[s.to][0])+'.';
+PROLINE=()=>'Pro saves every scaled bake with notes, results and cost per batch';
+{const _D=DRAW;DRAW=()=>{_D();tileDraw()}}
+function topDraw(){
+  const h=new Date().getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+esc(tip);
+}
+function tileDraw(){
+  const t=$('tile');
+  t.innerHTML=s.days.length<3?STAT()+' See Pro <b>→</b>':PROLINE()+' <b>→</b>';
+  t.href=PRO;
+}
+if($('gear'))$('gear').addEventListener('click',()=>{const p=$('set');p.classList.toggle('on');if(p.classList.contains('on'))OPENSET()});
+topDraw();DRAW();tileDraw();
+setInterval(()=>{topDraw();TICK();tileDraw()},60000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0 BPM widget</title>
+<meta name="claude:search" content="Tap tempo BPM finder widget for music producers: tap along to find the tempo, halve or double it, and save beats with a name and key to your vault.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#9065B0,#9D68D3);--line:light-dark(rgba(144,101,176,.32),rgba(157,104,211,.40));--soft:light-dark(rgba(144,101,176,.08),rgba(157,104,211,.13));--soft2:light-dark(rgba(144,101,176,.15),rgba(157,104,211,.22));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px;cursor:pointer}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top .go{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c)}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.set{display:none;margin:0 0 12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:center}
+.set.on{display:flex}
+.in{font:16px Inter,system-ui,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);min-height:40px}
+.in:focus{outline:2px solid var(--c);outline-offset:0;border-color:transparent}
+select.in option{color:#37352F;background:#fff}
+textarea.in{width:100%;resize:vertical;line-height:1.5}
+.n{width:84px}.w{flex:1}
+.btn{font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.p{background:var(--c);color:var(--on)}
+.btn.p:hover{opacity:.9}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:12px}
+.btn.x{border-color:var(--line);color:var(--mute)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:10px}
+.lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--mute)}
+.acc{color:var(--c);font-weight:600}
+.big{font:600 40px/1.1 Lora,Georgia,serif;color:var(--c)}
+.box{padding:12px;border:1px solid var(--line);border-radius:10px}
+.bar{height:6px;border-radius:6px;background:var(--soft2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+ul.list li .grow{flex:1}
+.empty{color:var(--mute);font-size:13px;padding:6px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 13px Inter,system-ui,sans-serif;padding:6px 10px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--c);border-color:var(--c);color:var(--on)}
+.ring{display:block}
+.ring .bg{stroke:var(--soft2)}.ring .fg{stroke:var(--c);transition:stroke-dashoffset .4s}
+.ring text{fill:var(--c);font:600 20px Lora,Georgia,serif}
+.ring .rs{fill:var(--mute);font:500 11px Inter,system-ui,sans-serif}
+.chk{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0;cursor:pointer}
+.chk:checked{background:var(--c)}
+.chk:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done{color:var(--mute);text-decoration:line-through}
+.del{flex:none;border:none;background:none;color:var(--mute);cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:6px}
+.del:hover{background:var(--soft);color:var(--c)}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer;transition:background .15s}
+.tile b{color:var(--c)}
+.tile:hover{background:var(--soft2)}
+.tile .go{flex:none;font-weight:600;color:var(--c)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (max-width:420px){h1{font-size:26px}.big{font-size:34px}.bot{flex-wrap:wrap}.chip{padding:8px 12px}}
+
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" href="https://notomantra.gumroad.com/l/songwriter-os" target="_blank" rel="noopener"><span id="tipText"></span><span class="go">Pro →</span></a>
+  <div class="mid">
+    <div class="head">
+      <div><h1 id="h">0 BPM</h1><div class="sub" id="sub"></div></div>
+      
+    </div>
+    <div class="stack" id="tool">
+    <button class="btn p" id="tap" style="min-height:84px;font-size:18px">Tap here</button>
+    <div class="row"><button class="btn sm" id="half">Half</button><button class="btn sm" id="dbl">Double</button><button class="btn sm x" id="rs">Reset</button><span class="muted" style="font-size:12px">Or press the space bar</span></div>
+    <div class="row"><input class="in w" id="bn" placeholder="Beat name"><select class="in" id="ky"></select><button class="btn" id="sv">Save beat</button></div>
+    <ul class="list" id="bl"></ul>
+  </div>
+  </div>
+  <div class="bot">
+    <a class="tile" href="https://notomantra.gumroad.com/l/songwriter-os" target="_blank" rel="noopener"><span id="tileText"></span><span class="go">See Pro →</span></a>
+  </div>
+</div>
+<script>
+{
+const PRO="https://notomantra.gumroad.com/l/songwriter-os";
+const K="nm-beat-tap-tempo";
+const TIPS=["Tap on the kick or the snare, whichever is steadier.","Eight taps give a solid read. Keep tapping for more accuracy.","Name beats with the BPM and key. Future you will search for them.","Back up project files the day you finish a beat.","Hip hop often sits at 80 to 100 BPM, house around 120 to 128.","If a beat feels slow, try it at double time before changing the tempo.","Export a tagged preview before sending to artists.","Keep a stems folder for every beat you might lease."];
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
+let s=load();
+const save=()=>store(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const usd=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=d=>{const x=typeof d==='string'?new Date(d+'T00:00'):d;return x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const mmss=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const ring=(pct,top,bottom,size)=>{size=size||120;const r=size/2-9,c=2*Math.PI*r,o=c*(1-Math.max(0,Math.min(1,pct)));return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+esc(top+' '+(bottom||''))+'"><circle class="bg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="9"/><circle class="fg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+o+'" transform="rotate(-90 '+size/2+' '+size/2+')"/><text x="50%" y="'+(bottom?'47%':'54%')+'" text-anchor="middle">'+esc(top)+'</text>'+(bottom?'<text class="rs" x="50%" y="64%" text-anchor="middle">'+esc(bottom)+'</text>':'')+'</svg>'};
+const segH=(name,labels,cur)=>labels.map((l,i)=>'<button type="button" data-seg="'+name+'" data-i="'+i+'"'+(i===cur?' class="on"':'')+'>'+esc(l)+'</button>').join('');
+const on=(root,ev,sel,fn)=>root.addEventListener(ev,e=>{const t=e.target.closest(sel);if(t&&root.contains(t))fn(t,e)});
+const use=()=>{s._u=s._u||[];const t=today();if(!s._u.includes(t)){s._u.push(t);save()}};
+const uses=()=>(s._u||[]).length;
+const W={render(){},stat(){return ''},pro(){return 'Pro keeps all of this in one connected Notion system'}};
+let tipStart=Math.floor(Date.now()/864e5);
+function paint(){
+  const h=new Date().getHours();
+  const greet=h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[(tipStart+Math.floor(Date.now()/3e4))%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+esc(tip);
+  $('tileText').innerHTML=uses()<3?W.stat():esc(W.pro());
+}
+function refresh(){W.render();paint()}
+if($('gear'))$('gear').addEventListener('click',()=>{$('set').classList.toggle('on');if(W.openSet)W.openSet()});
+
+const NOTES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+s.b=s.b||[];let taps=[],bpm=0;
+$('ky').innerHTML='<option value="">Key</option>'+NOTES.map(n=>'<option>'+n+' major</option><option>'+n+' minor</option>').join('');
+function tap(){const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-12);if(taps.length>1){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);bpm=Math.round(60000/d)}refresh()}
+W.render=function(){
+  $('h').textContent=bpm?bpm+' BPM':'Tap the beat';
+  $('sub').textContent=taps.length<2?'Tap at least twice to read the tempo':plural(taps.length,'tap')+' · keep tapping for a steadier read';
+  $('bl').innerHTML=s.b.slice(0,5).map((x,i)=>'<li><span class="grow"><b>'+esc(x.n)+'</b><br><span class="muted">'+x.bpm+' BPM'+(x.k?' · '+esc(x.k):'')+' · '+fmtDate(x.d)+'</span></span><button class="del" data-del="'+i+'" aria-label="Delete">×</button></li>').join('');
+};
+W.stat=()=>s.b.length?'<b>'+plural(s.b.length,'beat')+'</b> in your vault':'Tap along and <b>save your first beat</b>';
+W.pro=()=>'Pro turns your '+plural(s.b.length,'beat')+' into a release planner with splits, collaborators and drop dates';
+$('tap').addEventListener('click',tap);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();tap()}});
+$('half').addEventListener('click',()=>{if(bpm){bpm=Math.round(bpm/2);refresh()}});
+$('dbl').addEventListener('click',()=>{if(bpm){bpm=bpm*2;refresh()}});
+$('rs').addEventListener('click',()=>{taps=[];bpm=0;refresh()});
+$('sv').addEventListener('click',()=>{if(!bpm)return;s.b.unshift({n:$('bn').value.trim()||'Untitled beat',bpm,k:$('ky').value,d:today()});$('bn').value='';use();save();refresh()});
+on($('bl'),'click','[data-del]',b=>{s.b.splice(+b.dataset.del,1);save();refresh()});
+refresh();setInterval(paint,30000);
+}
+</script>
+</body>
+</html>

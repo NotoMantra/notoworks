@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birthdays widget</title>
+<meta name="claude:search" content="Birthday countdown widget: add names and dates with a gift idea and see the next five birthdays with days to go.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#9065B0,#9D68D3);--line:light-dark(rgba(144,101,176,.32),rgba(157,104,211,.40));--soft:light-dark(rgba(144,101,176,.08),rgba(157,104,211,.13));--soft2:light-dark(rgba(144,101,176,.15),rgba(157,104,211,.22));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px;cursor:pointer}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top .go{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c)}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.set{display:none;margin:0 0 12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:center}
+.set.on{display:flex}
+.in{font:16px Inter,system-ui,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);min-height:40px}
+.in:focus{outline:2px solid var(--c);outline-offset:0;border-color:transparent}
+select.in option{color:#37352F;background:#fff}
+textarea.in{width:100%;resize:vertical;line-height:1.5}
+.n{width:84px}.w{flex:1}
+.btn{font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.p{background:var(--c);color:var(--on)}
+.btn.p:hover{opacity:.9}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:12px}
+.btn.x{border-color:var(--line);color:var(--mute)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:10px}
+.lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--mute)}
+.acc{color:var(--c);font-weight:600}
+.big{font:600 40px/1.1 Lora,Georgia,serif;color:var(--c)}
+.box{padding:12px;border:1px solid var(--line);border-radius:10px}
+.bar{height:6px;border-radius:6px;background:var(--soft2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.list li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+ul.list li .grow{flex:1}
+.empty{color:var(--mute);font-size:13px;padding:6px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 13px Inter,system-ui,sans-serif;padding:6px 10px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--c);border-color:var(--c);color:var(--on)}
+.ring{display:block}
+.ring .bg{stroke:var(--soft2)}.ring .fg{stroke:var(--c);transition:stroke-dashoffset .4s}
+.ring text{fill:var(--c);font:600 20px Lora,Georgia,serif}
+.ring .rs{fill:var(--mute);font:500 11px Inter,system-ui,sans-serif}
+.chk{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0;cursor:pointer}
+.chk:checked{background:var(--c)}
+.chk:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done{color:var(--mute);text-decoration:line-through}
+.del{flex:none;border:none;background:none;color:var(--mute);cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:6px}
+.del:hover{background:var(--soft);color:var(--c)}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer;transition:background .15s}
+.tile b{color:var(--c)}
+.tile:hover{background:var(--soft2)}
+.tile .go{flex:none;font-weight:600;color:var(--c)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (max-width:420px){h1{font-size:26px}.big{font-size:34px}.bot{flex-wrap:wrap}.chip{padding:8px 12px}}
+
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" href="https://notomantra.gumroad.com/l/executive-assistant-os" target="_blank" rel="noopener"><span id="tipText"></span><span class="go">Pro →</span></a>
+  <div class="mid">
+    <div class="head">
+      <div><h1 id="h">Birthdays</h1><div class="sub" id="sub"></div></div>
+      
+    </div>
+    <div class="stack" id="tool">
+    <div class="row"><input class="in w" id="bn" placeholder="Name"><select class="in" id="bm"></select><input class="in n" type="number" min="1" max="31" id="bd" placeholder="Day"></div>
+    <div class="row"><input class="in w" id="bg" placeholder="Gift idea (optional)"><button class="btn p" id="add">Add</button></div>
+    <ul class="list" id="bl"></ul>
+  </div>
+  </div>
+  <div class="bot">
+    <a class="tile" href="https://notomantra.gumroad.com/l/executive-assistant-os" target="_blank" rel="noopener"><span id="tileText"></span><span class="go">See Pro →</span></a>
+  </div>
+</div>
+<script>
+{
+const PRO="https://notomantra.gumroad.com/l/executive-assistant-os";
+const K="nm-birthday-countdown";
+const TIPS=["Order gifts 10 days out. Shipping always takes longer in busy months.","Write gift ideas down the moment someone mentions wanting something.","A handwritten card beats an expensive gift for most work birthdays.","Keep a small stash of neutral gifts for surprise occasions.","Note dietary needs before ordering a birthday cake for the office.","Group December birthdays so nobody gets lost in the holidays.","Set a budget per person once, then stop thinking about it.","Ask family for the next big wish a month ahead."];
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
+let s=load();
+const save=()=>store(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const usd=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=d=>{const x=typeof d==='string'?new Date(d+'T00:00'):d;return x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const mmss=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const ring=(pct,top,bottom,size)=>{size=size||120;const r=size/2-9,c=2*Math.PI*r,o=c*(1-Math.max(0,Math.min(1,pct)));return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+esc(top+' '+(bottom||''))+'"><circle class="bg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="9"/><circle class="fg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+o+'" transform="rotate(-90 '+size/2+' '+size/2+')"/><text x="50%" y="'+(bottom?'47%':'54%')+'" text-anchor="middle">'+esc(top)+'</text>'+(bottom?'<text class="rs" x="50%" y="64%" text-anchor="middle">'+esc(bottom)+'</text>':'')+'</svg>'};
+const segH=(name,labels,cur)=>labels.map((l,i)=>'<button type="button" data-seg="'+name+'" data-i="'+i+'"'+(i===cur?' class="on"':'')+'>'+esc(l)+'</button>').join('');
+const on=(root,ev,sel,fn)=>root.addEventListener(ev,e=>{const t=e.target.closest(sel);if(t&&root.contains(t))fn(t,e)});
+const use=()=>{s._u=s._u||[];const t=today();if(!s._u.includes(t)){s._u.push(t);save()}};
+const uses=()=>(s._u||[]).length;
+const W={render(){},stat(){return ''},pro(){return 'Pro keeps all of this in one connected Notion system'}};
+let tipStart=Math.floor(Date.now()/864e5);
+function paint(){
+  const h=new Date().getHours();
+  const greet=h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[(tipStart+Math.floor(Date.now()/3e4))%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+esc(tip);
+  $('tileText').innerHTML=uses()<3?W.stat():esc(W.pro());
+}
+function refresh(){W.render();paint()}
+if($('gear'))$('gear').addEventListener('click',()=>{$('set').classList.toggle('on');if(W.openSet)W.openSet()});
+
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+s.b=s.b||[];
+$('bm').innerHTML=MON.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join('');$('bm').value=new Date().getMonth();
+function next(x){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());for(let y=t.getFullYear();y<=t.getFullYear()+1;y++){const last=new Date(y,x.m+1,0).getDate(),d=new Date(y,x.m,Math.min(x.d,last));if(d>=t)return {date:d,days:Math.round((d-t)/864e5)}}}
+const when=n=>n===0?'Today':n===1?'Tomorrow':'in '+n+' days';
+function up(){return s.b.map((x,i)=>Object.assign({i},x,next(x))).sort((a,b)=>a.days-b.days)}
+W.render=function(){
+  const u=up();
+  if(u.length){$('h').textContent=u[0].days===0?'Today':plural(u[0].days,'day');$('sub').textContent=(u[0].days===0?'is ':'until ')+u[0].n+"'s birthday, "+u[0].date.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+  else{$('h').textContent='Birthdays';$('sub').textContent='Add people to see who is next'}
+  $('bl').innerHTML=u.length?u.slice(0,5).map(x=>'<li><span class="grow"><b>'+esc(x.n)+'</b> · '+x.date.toLocaleDateString('en-US',{month:'short',day:'numeric'})+(x.g?'<br><span class="muted">Gift: '+esc(x.g)+'</span>':'')+'</span><span class="acc">'+when(x.days)+'</span><button class="del" data-del="'+x.i+'" aria-label="Delete">×</button></li>').join('')+(u.length>5?'<li class="empty" style="border:none">'+plural(u.length-5,'more birthday')+' saved</li>':''):'<li class="empty" style="border:none">Your next five birthdays show up here.</li>';
+};
+W.stat=()=>{const u=up();return u.length?'Next up: <b>'+esc(u[0].n)+'</b> '+(u[0].days===0?'<b>today</b>':'in <b>'+plural(u[0].days,'day')+'</b>'):'<b>No birthdays</b> saved yet'};
+W.pro=()=>'Pro turns your '+plural(s.b.length,'birthday')+' into a gift planner with budgets, ideas and reminders a week ahead';
+$('add').addEventListener('click',()=>{const n=$('bn').value.trim(),d=parseInt($('bd').value,10);if(!n||!(d>=1&&d<=31))return;s.b.push({n,m:+$('bm').value,d,g:$('bg').value.trim()});$('bn').value='';$('bd').value='';$('bg').value='';use();save();refresh()});
+on($('bl'),'click','[data-del]',b=>{s.b.splice(+b.dataset.del,1);save();refresh()});
+refresh();setInterval(paint,30000);
+}
+</script>
+</body>
+</html>

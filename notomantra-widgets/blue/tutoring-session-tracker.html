@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutoring earnings widget</title>
+<meta name="claude:search" content="A small embeddable widget for a free Notion tutoring session tracker template. You log each session by length in one tap, and it adds up your earnings for the month at your hourly rate, with recent sessions listed. Outlined blue card on a transparent background with a tip strip and an upgrade tile. Also called a tutor income counter or lesson earnings tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#337EA9,#447ACB);--line:light-dark(rgba(51,126,169,.32),rgba(68,122,203,.4));--soft:light-dark(rgba(51,126,169,.08),rgba(68,122,203,.13));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top span:last-child{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c);overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:14px 0 12px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+.bar i.ghost{position:absolute;left:0;top:0;opacity:.35}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li label{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+li input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0}
+li input[type=checkbox]:checked{background:var(--c)}
+li input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+.item .grow{flex:1}
+.item small{color:var(--mute);font-size:12px;flex:none}
+.item small.hot{color:var(--c);font-weight:600}
+.x{flex:none;border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;line-height:1;width:32px;height:32px;border-radius:8px}
+.x:hover{background:var(--soft);color:var(--c)}
+.set{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:center}
+.set.on{display:flex}
+.set label{font-size:13px;color:var(--mute)}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);min-height:40px}
+option{background:light-dark(#fff,#252525);color:var(--ink)}
+textarea{width:100%;resize:vertical;line-height:1.5}
+.set input,.set select{max-width:100%}
+.set button,.btn{font:600 13px Inter,system-ui,sans-serif;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer}
+.btn.fill{background:var(--c);color:var(--on)}
+.btn:hover{background:var(--soft)}.btn.fill:hover{background:var(--c);opacity:.9}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.fld{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.fld input,.fld select{width:100%}
+.fld.wide{grid-column:1/-1}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-top:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:9px 8px;text-align:center}
+.box b{display:block;font:600 21px/1.2 Lora,Georgia,serif;color:var(--c)}
+.box span{font-size:12px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute);margin-top:10px}
+.lbl{font-size:12px;color:var(--mute);margin:14px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--mute);font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;min-height:36px;cursor:pointer}
+.seg button.on{background:var(--c);color:var(--on)}
+.ringwrap{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
+.panel{margin-top:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:block;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer}
+.tile b{color:var(--c)}
+.tile:hover{outline:1px solid var(--line)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media(max-width:420px){.flds{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
+
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" id="tip" href="https://notomantra.gumroad.com/l/coaching-tutoring-os" target="_blank" rel="noopener"><span id="tipText">Hello. Tip loading</span><span>Pro →</span></a>
+  <div class="mid">
+<div class="head">
+  <div><h1 id="earn">$0</h1><div class="sub" id="sub">earned this month</div></div>
+  <button class="gear" id="gear" aria-label="Settings">⚙</button>
+</div>
+<div class="lbl">Log a session</div>
+<div class="btns" style="margin-top:0"><button class="btn" data-m="30">30 min</button><button class="btn" data-m="45">45 min</button><button class="btn fill" data-m="60">1 hr</button><button class="btn" data-m="90">90 min</button></div>
+<div class="boxes" id="boxes"></div>
+<div class="lbl" id="recentLbl">Recent sessions</div>
+<ul id="recent"></ul>
+<div class="set" id="set"><label for="rate">Hourly rate ($)</label><input type="number" id="rate" min="1" max="1000" step="1" inputmode="decimal"><button id="saveRate">Save</button></div>
+  </div>
+  <div class="bot">
+    <a class="tile" id="tile" href="https://notomantra.gumroad.com/l/coaching-tutoring-os" target="_blank" rel="noopener">See Pro <b>→</b></a>
+  </div>
+</div>
+<script>
+{
+const PRO='https://notomantra.gumroad.com/l/coaching-tutoring-os';
+const TIPS=["Raise your rate for new students first. Current ones can follow next term.", "Send a two line progress note to parents after every session.", "Book the next session before the current one ends.", "Package 10 sessions at a small discount. Cash up front, fewer no-shows.", "Write a cancellation policy and share it before the first lesson.", "End each session with one small task for the student to try alone.", "Ask happy families for a referral the week grades come out.", "Track hours, not just sessions. Prep time is work too."];
+const K='nm-tutoring-session-tracker';
+
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+let s=load();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const touch=()=>{if(!Array.isArray(s.days))s.days=[];const t=today();if(!s.days.includes(t))s.days.push(t);save()};
+const dt=str=>new Date(str+'T00:00');
+const fmt=(str,yr)=>dt(str).toLocaleDateString('en-US',yr===false?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
+const dayDiff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const addDays=(str,n)=>{const d=dt(str);d.setDate(d.getDate()+n);return iso(d)};
+const usd=n=>'$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+const num=n=>Number(n||0).toLocaleString('en-US');
+const plural=(n,w,p)=>num(n)+' '+(n===1?w:(p||w+'s'));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const val=(id,a,b,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:clamp(v,a,b)};
+const ring=(p,label)=>{p=clamp(p||0,0,1);const C=2*Math.PI*34;return '<svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" style="stroke:var(--soft)" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" style="stroke:var(--c)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" style="fill:var(--c);font:600 15px Inter,system-ui,sans-serif">'+(label==null?Math.round(p*100)+'%':label)+'</text></svg>'};
+const copy=(text,btn)=>{const old=btn.textContent;const done=m=>{btn.textContent=m;setTimeout(()=>btn.textContent=old,1400)};try{navigator.clipboard.writeText(text).then(()=>done('Copied'),()=>done('Copy blocked'))}catch(e){done('Copy blocked')}};
+
+if(!s.rate)s.rate=40;if(!Array.isArray(s.sess))s.sess=[];
+const mon=d=>d.slice(0,7);
+const thisMon=()=>s.sess.filter(x=>mon(x.d)===mon(today()));
+const lastMon=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const m=iso(d).slice(0,7);return s.sess.filter(x=>mon(x.d)===m)};
+const sum=a=>a.reduce((t,x)=>t+x.a,0);
+const hrs=a=>{const h=Math.round(a.reduce((t,x)=>t+x.m,0)/6)/10;return num(h)+(h===1?' hr':' hrs')};
+function draw(){
+  const tm=thisMon(),mName=new Date().toLocaleDateString('en-US',{month:'long'});
+  $('earn').textContent=usd(sum(tm));
+  $('sub').textContent='earned in '+mName+' · '+plural(tm.length,'session')+' · '+hrs(tm);
+  $('boxes').innerHTML='<div class="box"><b>'+usd(sum(lastMon()))+'</b><span>Last month</span></div><div class="box"><b>'+usd(s.rate)+'</b><span>Per hour</span></div><div class="box"><b>'+usd(tm.length?sum(tm)/tm.length:0)+'</b><span>Per session</span></div>';
+  const r=s.sess.slice(-4).reverse();
+  $('recentLbl').style.display=r.length?'':'none';
+  $('recent').innerHTML=r.map((x,i)=>'<li class="item"><span class="grow">'+fmt(x.d,false)+' · '+x.m+' min</span><small>'+usd(x.a)+'</small><button class="x" data-x="'+(s.sess.length-1-i)+'" aria-label="Remove session">×</button></li>').join('');
+}
+const stat=()=>'This month: <b>'+usd(sum(thisMon()))+'</b> from '+plural(thisMon().length,'session')+'.';
+const pro=()=>'Pro turns your '+plural(s.sess.length,'session')+' into invoices, student progress notes and a monthly income report';
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{const m=+b.dataset.m;s.sess.push({d:today(),m,a:Math.round(m/60*s.rate*100)/100});if(s.sess.length>400)s.sess.shift();touch();render()}));
+$('recent').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;s.sess.splice(+b.dataset.x,1);save();render()});
+function openSet(){$('rate').value=s.rate}
+$('saveRate').addEventListener('click',()=>{s.rate=val('rate',1,1000,40);save();$('set').classList.remove('on');render()});
+
+function render(){
+  const h=new Date().getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+tip;$('tip').href=PRO;
+  draw();
+  const tile=$('tile');tile.href=PRO;
+  tile.innerHTML=(s.days||[]).length<3?stat()+' See Pro <b>→</b>':pro()+' <b>→</b>';
+}
+const g=$('gear');
+if(g)g.addEventListener('click',()=>{const p=$('set');p.classList.toggle('on');if(p.classList.contains('on')&&typeof openSet==='function')openSet()});
+render();setInterval(render,60000);
+
+}
+</script>
+</body>
+</html>

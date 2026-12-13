@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subscriber Goal widget</title>
+<meta name="claude:search" content="Subscriber goal tracker with progress and the weekly growth you need to hit it. A small embeddable widget for a free NotoMantra Notion template, in an outlined black card on a transparent background with a tip strip and an upgrade tile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#37352F,#D4D4D4);--line:light-dark(rgba(55,53,47,.24),rgba(212,212,212,.30));--soft:light-dark(rgba(55,53,47,.06),rgba(212,212,212,.10));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px;cursor:pointer}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top span:last-child{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font:600 30px/1.15 Lora,Georgia,serif;color:var(--c);overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:14px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);border-radius:6px;transition:width .3s}
+.tool{margin-top:14px;display:grid;gap:10px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.checks label{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0;cursor:pointer}
+input[type=checkbox]:checked{background:var(--c)}
+input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.fld{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.in{width:100%;font:16px Inter,system-ui,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink)}
+textarea.in{resize:vertical;min-height:84px;line-height:1.45}
+select.in{appearance:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 13px Inter,system-ui,sans-serif;padding:9px 14px;min-height:40px;border-radius:9px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer}
+.btn.solid{background:var(--c);color:var(--on)}
+.btn.grow{flex:1}
+.btn:disabled{opacity:.45;cursor:default}
+.out{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font-size:13px}
+.out .r{display:flex;justify-content:space-between;gap:10px}
+.out .r b{color:var(--c);font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+.note b{color:var(--c)}
+.big{font:600 19px/1.35 Lora,Georgia,serif;color:var(--c)}
+.rows li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.rows li .grow{flex:1}
+.rows li .t{font-weight:600;color:var(--c)}
+.pill{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--c)}
+.pill.hot{background:var(--c);color:var(--on);border-color:var(--c)}
+.x{flex:none;border:none;background:none;color:var(--mute);cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:6px}
+.x:hover{background:var(--soft);color:var(--c)}
+.ringrow{display:flex;align-items:center;gap:14px}
+.ring{flex:none}
+.ring circle{fill:none;stroke-width:7}
+.ring .bg{stroke:var(--soft)}
+.ring .fg{stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .4s}
+.ring text{fill:var(--c);font:600 15px Inter,system-ui,sans-serif}
+.dots{display:grid;grid-template-columns:repeat(12,minmax(0,22px));justify-content:start;gap:8px}
+.dots i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line)}
+.dots i.on{background:var(--c);border-color:var(--c)}
+.set{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.set.on{display:flex}
+.set .fld{flex:1 1 160px}
+.set .wide{flex-basis:100%}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:flex;align-items:center;min-height:44px;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer}
+.tile b{color:var(--c)}
+.tile:hover{outline:1px solid var(--line)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" id="tip" href="https://notomantra.gumroad.com/l/newsletter-business-os" target="_blank" rel="noopener"><span id="tipText">Hello.</span><span>Pro →</span></a>
+  <div class="mid">
+    <div class="head">
+      <div><h1 id="h"></h1><div class="sub" id="sub"></div></div>
+      <button class="gear" id="gear" aria-label="Settings">⚙</button>
+    </div>
+    <div class="tool"><div class="bar" style="margin:0"><i id="bar"></i></div>
+<div class="grid" style="grid-template-columns:1fr auto;align-items:end">
+<label class="fld">Subscribers today<input class="in" id="cur" type="number" min="0" inputmode="numeric" placeholder="e.g. 640"></label>
+<button class="btn solid" id="upd">Update</button>
+</div>
+<div class="out" id="out"></div></div>
+    <div class="set" id="set"><label class="fld">Subscriber goal<input class="in" id="goal" type="number" min="1"></label>
+<label class="fld">Goal date<input class="in" id="gd" type="date"></label>
+<div class="btns"><button class="btn" id="saveG">Save goal</button></div></div>
+  </div>
+  <div class="bot">
+    <a class="tile" id="tile" href="https://notomantra.gumroad.com/l/newsletter-business-os" target="_blank" rel="noopener">See Pro →</a>
+  </div>
+</div>
+<script>
+{
+const PRO='https://notomantra.gumroad.com/l/newsletter-business-os';
+const TIPS=["Publish on the same day and time every week. Readers build a habit around it.","Your welcome email is read more than any post. Make it great.","Ask readers to reply with one line. Replies help you land in the inbox.","Recommend three writers you love. Many recommend you back.","Turn your best post into a short thread or carousel with a link back.","Put a subscribe button halfway through long posts, not only at the end.","Write titles that promise one clear thing.","Check which posts brought new subscribers, then write more like them.","A guest post swap with a similar newsletter beats most ads."];
+const K='nm-substack-tracker';
+
+const $=id=>document.getElementById(id);
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=x=>{try{localStorage.setItem(K,JSON.stringify(x))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(i,n)=>{const d=new Date(i+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const md=i=>{const p=String(i).split('-');return p[1]+'/'+p[2]};
+const mdy=i=>{const p=String(i).split('-');return p[1]+'/'+p[2]+'/'+p[0]};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const usd=(n,d)=>{d=d||0;n=Number(n)||0;return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const int=n=>Math.round(Number(n)||0).toLocaleString('en-US');
+const plural=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
+const ring=p=>{p=Math.max(0,Math.min(100,p));const c=2*Math.PI*30;return '<svg class="ring" width="76" height="76" viewBox="0 0 76 76" aria-label="'+p+' percent"><circle class="bg" cx="38" cy="38" r="30"/><circle class="fg" cx="38" cy="38" r="30" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-p/100)).toFixed(1)+'" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">'+p+'%</text></svg>'};
+const check=(i,label,on)=>'<li><label><input type="checkbox" data-i="'+i+'"'+(on?' checked':'')+'><span>'+esc(label)+'</span></label></li>';
+let s=load();if(!Array.isArray(s._d))s._d=[];if(!s.v)s.v={};
+const use=()=>{const t=today();if(!s._d.includes(t))s._d.push(t);store(s)};
+const used=()=>s._d.length;
+const fields=(defs)=>{Object.keys(defs).forEach(id=>{const el=$(id);if(!el)return;el.value=(s.v[id]!=null&&s.v[id]!=='')?s.v[id]:defs[id];el.addEventListener('input',()=>{s.v[id]=el.value;store(s);all()});el.addEventListener('change',()=>{use();all()})})};
+const val=(id,def)=>{const el=$(id);return el?el.value:def};
+
+let W={};
+function shell(){
+  const h=new Date().getHours();
+  const greet=h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+esc(tip);
+  const tile=$('tile');tile.href=PRO;
+  tile.innerHTML=used()<3?'<span>'+W.stat()+' See Pro <b>→</b></span>':'<span>'+W.pro()+' <b>→</b></span>';
+}
+function all(){W.render();shell()}
+
+if(!s.g){s.g={goal:1000,d:addDays(today(),180)};s.hist=[];store(s)}
+const last=()=>s.hist.length?s.hist[s.hist.length-1]:null;
+const info=()=>{const L=last(),cur=L?L.n:0,rem=Math.max(0,s.g.goal-cur),days=Math.max(0,dayDiff(today(),s.g.d)),weeks=Math.max(1,Math.ceil(days/7));return {L,cur,rem,days,weeks,per:Math.ceil(rem/weeks),pct:Math.min(100,Math.round(cur/s.g.goal*100))}};
+W={
+  render(){const i=info();
+    if(!i.L){$('h').textContent='Set your baseline';$('sub').textContent='Enter today\'s subscriber count to start';}
+    else{$('h').textContent=int(i.cur)+' subscribers';$('sub').textContent=i.pct+'% of your '+int(s.g.goal)+' goal';}
+    $('bar').style.width=i.pct+'%';
+    let ch='';if(s.hist.length>1){const p=s.hist[s.hist.length-2],d=i.cur-p.n;ch='<div class="r"><span>Since '+md(p.d)+'</span><b>'+(d>=0?'+':'')+int(d)+'</b></div>'}
+    $('out').innerHTML=(i.rem===0&&i.L?'<div class="note"><b>Goal reached.</b> Time to set a bigger one.</div>':
+      '<div class="r"><span>Still to go</span><b>'+int(i.rem)+'</b></div><div class="r"><span>Needed per week until '+md(s.g.d)+'</span><b>'+int(i.per)+'</b></div>')+ch;
+  },
+  stat(){const i=info();return i.L?'<b>'+int(i.rem)+'</b> subscribers to go.':'Log your subscriber count to start.'},
+  pro(){return 'Pro charts your growth post by post, so you see which posts bring readers in'},
+  openSet(){$('goal').value=s.g.goal;$('gd').value=s.g.d}
+};
+const save=()=>{const v=$('cur').value;if(v==='')return;const n=Math.max(0,Math.round(num(v))),t=today(),L=last();if(L&&L.d===t)L.n=n;else s.hist.push({d:t,n});s.hist=s.hist.slice(-60);$('cur').value='';use();all()};
+$('upd').addEventListener('click',save);
+$('cur').addEventListener('keydown',e=>{if(e.key==='Enter')save()});
+$('saveG').addEventListener('click',()=>{const g=Math.round(num($('goal').value));if(g>0)s.g.goal=g;if($('gd').value)s.g.d=$('gd').value;store(s);$('set').classList.remove('on');all()});
+
+if($('gear'))$('gear').addEventListener('click',()=>{$('set').classList.toggle('on');if(W.openSet)W.openSet()});
+all();
+setInterval(()=>{if(W.tick)W.tick();shell()},60000);
+}
+</script>
+</body>
+</html>

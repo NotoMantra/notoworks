@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>75 Hard widget</title>
+<meta name="claude:search" content="A small embeddable widget for a free Notion 75 Hard challenge template. You tick five daily rules, see which day of 75 you are on and count perfect days. Outlined brown card on a transparent background with a tip strip and an upgrade tile. Also called a 75 Hard tracker or daily challenge checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#9F6B53,#BA856F);--line:light-dark(rgba(159,107,83,.32),rgba(186,133,111,.38));--soft:light-dark(rgba(159,107,83,.08),rgba(186,133,111,.12));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top span:last-child{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c)}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:14px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li label{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+li input{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0}
+li input:checked{background:var(--c)}
+li input:checked::after{content:"";width:5px;height:10px;border:solid light-dark(#fff,#191919);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li input:checked+span{color:var(--mute);text-decoration:line-through}
+.set{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:center}
+.set.on{display:flex}
+.set input{font:16px Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink)}
+.set button{font:600 13px Inter,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:block;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px}
+.tile b{color:var(--c)}
+a.tile:hover{outline:1px solid var(--line)}
+a.tile{cursor:pointer}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" id="tip" href="https://notomantra.gumroad.com/l/challenge-arc-os" target="_blank" rel="noopener"><span id="tipText">Good evening. Tip loading</span><span>Pro →</span></a>
+  <div class="mid">
+    <div class="head">
+      <div><h1 id="day">Day 1</h1><div class="sub" id="sub">of 75</div></div>
+      <button class="gear" id="gear" aria-label="Settings">⚙</button>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <ul id="rules"></ul>
+    <div class="set" id="set">
+      <label for="start">Day 1 was</label><input type="date" id="start">
+      <button id="save">Save</button><button id="reset">Restart challenge</button>
+    </div>
+  </div>
+  <div class="bot">
+    <a class="tile" id="tile" href="https://notomantra.gumroad.com/l/challenge-arc-os" target="_blank" rel="noopener"></a>
+    <a class="chip" href="https://notomantra.gumroad.com/l/life-system-bundle" target="_blank" rel="noopener">Bundle</a>
+  </div>
+</div>
+<script>
+{
+const PRO='https://notomantra.gumroad.com/l/challenge-arc-os';
+const RULES=['Workout 1 (45 min)','Workout 2, outdoors (45 min)','Follow your diet, no alcohol','Drink a gallon of water','Read 10 pages','Take a progress photo'];
+const TIPS=['Get the outdoor workout done before noon so weather can\'t take it.','Fill your water bottle twice before lunch and the gallon takes care of itself.','Read your 10 pages before bed, not on a phone.','Plan tomorrow\'s meals tonight. Diet slips happen when you\'re hungry.','Same spot, same light for every progress photo.','Missed a rule? 75 Hard says restart at Day 1. Be honest with yourself.'];
+const K='nm-75hard';
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=s=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+let s=load();if(!s.start){s.start=today();s.log={};store(s)}
+const $=id=>document.getElementById(id);
+function render(){
+  const t=today(),h=new Date().getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+tip;$('tip').href=PRO;
+  const st=new Date(s.start+'T00:00'),now=new Date(t+'T00:00');
+  const d=Math.round((now-st)/864e5)+1;
+  const done=s.log[t]||[];
+  const perfect=Object.values(s.log).filter(a=>a.length===RULES.length).length;
+  if(d<1){$('day').textContent='Starts soon';$('sub').textContent='Day 1 is '+s.start}
+  else if(d>75){$('day').textContent='Done';$('sub').textContent='All 75 days complete. '+perfect+' perfect days.'}
+  else{$('day').textContent='Day '+d;$('sub').textContent='of 75 · '+(75-d)+' to go · '+perfect+' perfect '+(perfect===1?'day':'days')}
+  $('bar').style.width=Math.max(0,Math.min(100,d/75*100))+'%';
+  $('rules').innerHTML=RULES.map((r,i)=>'<li><label><input type="checkbox" data-i="'+i+'"'+(done.includes(i)?' checked':'')+'><span>'+r+'</span></label></li>').join('');
+  const used=Object.keys(s.log).length;
+  const tile=$('tile');
+  if(used<3){tile.innerHTML='Today: <b>'+done.length+' of '+RULES.length+'</b> rules done. See Pro <b>→</b>';tile.href=PRO}
+  else{tile.innerHTML='Pro turns your '+perfect+' perfect days into a streak heatmap and weekly reviews <b>→</b>';tile.href=PRO}
+}
+$('rules').addEventListener('change',e=>{const i=+e.target.dataset.i,t=today();let a=s.log[t]||[];a=e.target.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);s.log[t]=a;store(s);render()});
+$('gear').addEventListener('click',()=>{$('set').classList.toggle('on');$('start').value=s.start});
+$('save').addEventListener('click',()=>{if($('start').value){s.start=$('start').value;store(s);$('set').classList.remove('on');render()}});
+$('reset').addEventListener('click',()=>{s={start:today(),log:{}};store(s);$('set').classList.remove('on');render()});
+render();setInterval(render,60000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IELTS band score calculator widget</title>
+<meta name="claude:search" content="A small embeddable widget for a free Notion IELTS mock test tracker template. You enter your Listening and Reading correct answers and your Writing and Speaking bands, and it works out each band and your overall score, saving each mock test. Outlined blue card on a transparent background with a tip strip and an upgrade tile. Also called an IELTS overall band calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#337EA9,#447ACB);--line:light-dark(rgba(51,126,169,.32),rgba(68,122,203,.4));--soft:light-dark(rgba(51,126,169,.08),rgba(68,122,203,.13));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top span:last-child{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c);overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:14px 0 12px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+.bar i.ghost{position:absolute;left:0;top:0;opacity:.35}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li label{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+li input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0}
+li input[type=checkbox]:checked{background:var(--c)}
+li input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+.item .grow{flex:1}
+.item small{color:var(--mute);font-size:12px;flex:none}
+.item small.hot{color:var(--c);font-weight:600}
+.x{flex:none;border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;line-height:1;width:32px;height:32px;border-radius:8px}
+.x:hover{background:var(--soft);color:var(--c)}
+.set{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:center}
+.set.on{display:flex}
+.set label{font-size:13px;color:var(--mute)}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);min-height:40px}
+option{background:light-dark(#fff,#252525);color:var(--ink)}
+textarea{width:100%;resize:vertical;line-height:1.5}
+.set input,.set select{max-width:100%}
+.set button,.btn{font:600 13px Inter,system-ui,sans-serif;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer}
+.btn.fill{background:var(--c);color:var(--on)}
+.btn:hover{background:var(--soft)}.btn.fill:hover{background:var(--c);opacity:.9}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.fld{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.fld input,.fld select{width:100%}
+.fld.wide{grid-column:1/-1}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-top:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:9px 8px;text-align:center}
+.box b{display:block;font:600 21px/1.2 Lora,Georgia,serif;color:var(--c)}
+.box span{font-size:12px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute);margin-top:10px}
+.lbl{font-size:12px;color:var(--mute);margin:14px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--mute);font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;min-height:36px;cursor:pointer}
+.seg button.on{background:var(--c);color:var(--on)}
+.ringwrap{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
+.panel{margin-top:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:block;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer}
+.tile b{color:var(--c)}
+.tile:hover{outline:1px solid var(--line)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media(max-width:420px){.flds{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}}
+
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" id="tip" href="https://notomantra.gumroad.com/l/ielts-study-os" target="_blank" rel="noopener"><span id="tipText">Hello. Tip loading</span><span>Pro →</span></a>
+  <div class="mid">
+<div class="head">
+  <div><h1 id="band">Band 0</h1><div class="sub" id="sub">overall</div></div>
+  <button class="gear" id="gear" aria-label="Settings">⚙</button>
+</div>
+<div class="flds">
+  <label class="fld"><span id="lL">Listening correct (of 40)</span><input type="number" id="L" min="0" max="40" inputmode="numeric"></label>
+  <label class="fld"><span id="lR">Reading correct (of 40)</span><input type="number" id="R" min="0" max="40" inputmode="numeric"></label>
+  <label class="fld">Writing band<select id="Wb"></select></label>
+  <label class="fld">Speaking band<select id="Sb"></select></label>
+</div>
+<div class="boxes" id="boxes"></div>
+<div class="btns"><button class="btn fill" id="saveT">Save this mock</button></div>
+<div class="note" id="note"></div>
+<div class="set" id="set"><span class="sub" style="margin:0">Test type</span><div class="seg"><button id="mA">Academic</button><button id="mG">General Training</button></div></div>
+  </div>
+  <div class="bot">
+    <a class="tile" id="tile" href="https://notomantra.gumroad.com/l/ielts-study-os" target="_blank" rel="noopener">See Pro <b>→</b></a>
+  </div>
+</div>
+<script>
+{
+const PRO='https://notomantra.gumroad.com/l/ielts-study-os';
+const TIPS=["Do full mocks under timed conditions. Half tests hide your stamina problems.", "In Listening, read the next questions while the speaker finishes.", "Writing Task 2 is worth twice Task 1. Give it 40 minutes.", "Skim Reading passages for structure first, then hunt the answers.", "Record your Speaking answers and listen back for filler words.", "Learn paraphrases. Questions rarely use the exact words in the text.", "Check spelling in Listening. A right answer spelled wrong scores zero.", "Leave no blank answers. There is no penalty for a guess.", "Plan your essay for 5 minutes. Clear structure lifts Coherence scores."];
+const K='nm-ielts-mock-test-tracker';
+
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+let s=load();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const touch=()=>{if(!Array.isArray(s.days))s.days=[];const t=today();if(!s.days.includes(t))s.days.push(t);save()};
+const dt=str=>new Date(str+'T00:00');
+const fmt=(str,yr)=>dt(str).toLocaleDateString('en-US',yr===false?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
+const dayDiff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const addDays=(str,n)=>{const d=dt(str);d.setDate(d.getDate()+n);return iso(d)};
+const usd=n=>'$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+const num=n=>Number(n||0).toLocaleString('en-US');
+const plural=(n,w,p)=>num(n)+' '+(n===1?w:(p||w+'s'));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const val=(id,a,b,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:clamp(v,a,b)};
+const ring=(p,label)=>{p=clamp(p||0,0,1);const C=2*Math.PI*34;return '<svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" style="stroke:var(--soft)" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" style="stroke:var(--c)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" style="fill:var(--c);font:600 15px Inter,system-ui,sans-serif">'+(label==null?Math.round(p*100)+'%':label)+'</text></svg>'};
+const copy=(text,btn)=>{const old=btn.textContent;const done=m=>{btn.textContent=m;setTimeout(()=>btn.textContent=old,1400)};try{navigator.clipboard.writeText(text).then(()=>done('Copied'),()=>done('Copy blocked'))}catch(e){done('Copy blocked')}};
+
+if(s.L==null){s.L=31;s.R=29;s.W=6.5;s.S=7;s.mod='A'}if(!Array.isArray(s.tests))s.tests=[];
+const opts=[...Array(19)].map((_,i)=>i/2).reverse().map(b=>'<option value="'+b+'">'+b.toFixed(1)+'</option>').join('');
+$('Wb').innerHTML=opts;$('Sb').innerHTML=opts;
+$('L').value=s.L;$('R').value=s.R;$('Wb').value=s.W;$('Sb').value=s.S;
+const TL=[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1]];
+const TA=[[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1]];
+const TG=[[40,9],[39,8.5],[37,8],[36,7.5],[34,7],[32,6.5],[30,6],[27,5.5],[23,5],[19,4.5],[15,4],[12,3.5],[9,3],[6,2.5],[3,2],[1,1]];
+const conv=(n,t)=>{for(const [m,b] of t)if(n>=m)return b;return 0};
+const overall=a=>{const v=a.reduce((x,y)=>x+y,0)/4,f=v-Math.floor(v);return Math.floor(v)+(f<0.25?0:f<0.75?0.5:1)};
+const bands=()=>[conv(s.L,TL),conv(s.R,s.mod==='G'?TG:TA),s.W,s.S];
+let msg='';
+function draw(){
+  const b=bands(),o=overall(b);
+  $('band').textContent='Band '+o.toFixed(1);
+  $('sub').textContent='overall · '+(s.mod==='G'?'General Training':'Academic');
+  $('boxes').innerHTML=['Listening','Reading','Writing','Speaking'].map((l,i)=>'<div class="box"><b>'+b[i].toFixed(1)+'</b><span>'+l+'</span></div>').join('');
+  const last=s.tests.slice(-4).reverse().map(t=>fmt(t.d,false)+' '+t.o.toFixed(1));
+  $('note').textContent=(msg?msg+' ':'')+(last.length?'Past mocks: '+last.join(' · ')+'. ':'')+'Raw score tables are a guide and can shift by a mark between tests.';
+  $('mA').className=s.mod==='A'?'on':'';$('mG').className=s.mod==='G'?'on':'';
+}
+const stat=()=>'This mock: <b>band '+overall(bands()).toFixed(1)+'</b> overall.';
+const pro=()=>'Pro charts your band per section across '+plural(s.tests.length||1,'mock')+' so you know exactly what to fix before test day';
+const read=()=>{s.L=Math.round(val('L',0,40,0));s.R=Math.round(val('R',0,40,0));s.W=+$('Wb').value;s.S=+$('Sb').value;msg='';touch();render()};
+['L','R','Wb','Sb'].forEach(id=>$(id).addEventListener('input',read));
+$('saveT').addEventListener('click',()=>{s.tests.push({d:today(),o:overall(bands())});if(s.tests.length>100)s.tests.shift();msg='Saved.';touch();render()});
+$('mA').addEventListener('click',()=>{s.mod='A';save();render()});$('mG').addEventListener('click',()=>{s.mod='G';save();render()});
+
+function render(){
+  const h=new Date().getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+tip;$('tip').href=PRO;
+  draw();
+  const tile=$('tile');tile.href=PRO;
+  tile.innerHTML=(s.days||[]).length<3?stat()+' See Pro <b>→</b>':pro()+' <b>→</b>';
+}
+const g=$('gear');
+if(g)g.addEventListener('click',()=>{const p=$('set');p.classList.toggle('on');if(p.classList.contains('on')&&typeof openSet==='function')openSet()});
+render();setInterval(render,60000);
+
+}
+</script>
+</body>
+</html>

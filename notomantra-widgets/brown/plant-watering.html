@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant Care Tracker widget</title>
+<meta name="claude:search" content="A small embeddable widget for a free Notion plant care tracker. It counts down to the next watering for five plants, flags the ones due today and lets you tap Water to reset each one. Outlined brown card on a transparent background with a tip strip and an upgrade tile. Also called a plant watering schedule or houseplant reminder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#9F6B53,#BA856F);--line:light-dark(rgba(159,107,83,.32),rgba(186,133,111,.38));--soft:light-dark(rgba(159,107,83,.08),rgba(186,133,111,.12));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919);--bad:light-dark(#C4554D,#E06C64)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top span:last-child{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c)}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:14px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li label,.item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.item{cursor:default}
+li input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0}
+li input[type=checkbox]:checked{background:var(--c)}
+li input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li input[type=checkbox]:checked+span{color:var(--mute);text-decoration:line-through}
+.grow{flex:1}
+.set{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.set.on{display:flex}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+option{background:Canvas;color:CanvasText}
+textarea{width:100%;resize:vertical}
+.f{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.f input,.f select{width:100%}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:440px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+button{font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer;min-height:38px}
+button.p{background:var(--c);color:var(--on)}
+button.x{border:none;min-height:30px;padding:2px 8px;color:var(--mute);font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mt{margin-top:12px}
+.muted{color:var(--mute);font-size:13px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.big{font:600 24px/1.15 Lora,Georgia,serif;color:var(--c)}
+.k{font-size:12px;color:var(--mute)}
+.bad{color:var(--bad)}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:block;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer}
+.tile b{color:var(--c)}
+.tile:hover{outline:1px solid var(--line)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+
+.due{font-size:12px;font-weight:600;color:var(--c);flex:none}.due.bad{color:var(--bad)}
+.pe{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px;width:100%}
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" id="tip" href="https://notomantra.gumroad.com/l/plant-garden-planner" target="_blank" rel="noopener"><span id="tipText">Hello. Tip loading</span><span>Pro →</span></a>
+  <div class="mid">
+<div class="head">
+  <div><h1 id="cnt">0 to water</h1><div class="sub" id="sub">today</div></div>
+  <button class="gear" id="gear" aria-label="Settings">⚙</button>
+</div>
+<ul id="list" class="mt"></ul>
+<div class="set" id="set">
+  <div class="pe" id="pe"></div>
+  <button id="save">Save plants</button>
+</div>
+  </div>
+  <div class="bot">
+    <a class="tile" id="tile" href="https://notomantra.gumroad.com/l/plant-garden-planner" target="_blank" rel="noopener"></a>
+    <a class="chip" href="https://notomantra.gumroad.com/l/life-system-bundle" target="_blank" rel="noopener">Bundle</a>
+  </div>
+</div>
+<script>
+{
+const PRO="https://notomantra.gumroad.com/l/plant-garden-planner";
+const TIPS=["Stick a finger an inch into the soil. Dry means water, damp means wait.","Water less in winter. Most houseplants slow down when light drops.","Water until it drains from the bottom, then empty the saucer.","Turn pots a quarter turn each week so plants grow straight.","Yellow lower leaves often mean too much water, not too little.","Group humidity lovers together. They share moisture.","Wipe dusty leaves with a damp cloth. Clean leaves take in more light.","Use room temperature water. Cold water can shock roots."];
+const K="nm-plant-watering";
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(i,n)=>{const d=new Date(i+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+const daysTo=i=>Math.round((new Date(i+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const md=i=>{const p=String(i).split('-');return p.length===3?p[1]+'/'+p[2]+'/'+p[0]:''};
+const mdShort=i=>{const p=String(i).split('-');return p.length===3?p[1]+'/'+p[2]:''};
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const money=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const $=id=>document.getElementById(id);
+let s=load();if(!Array.isArray(s.days))s.days=[];
+const save=()=>store(s);
+const used=()=>{const t=today();if(!s.days.includes(t))s.days.push(t);save();tileDraw()};
+let STAT=()=>'',PROLINE=()=>'',DRAW=()=>{},TICK=()=>{},OPENSET=()=>{};
+if(!Array.isArray(s.p))s.p=[{n:'Monstera',e:7,l:addDays(today(),-5)},{n:'Snake plant',e:14,l:addDays(today(),-10)},{n:'Pothos',e:7,l:addDays(today(),-7)},{n:'Fiddle leaf fig',e:7,l:addDays(today(),-2)},{n:'Succulents',e:14,l:addDays(today(),-15)}];
+if(!s.w)s.w=0;
+const next=p=>daysTo(addDays(p.l,p.e));
+const dueT=n=>n<0?plural(-n,'day')+' late':n===0?'Water today':n===1?'Tomorrow':'In '+n+' days';
+DRAW=()=>{const due=s.p.filter(p=>next(p)<=0).length;
+  $('cnt').textContent=due?plural(due,'plant')+' to water':'All watered';
+  $('sub').textContent=due?'today · '+plural(s.p.length,'plant')+' tracked':'Next up '+dueT(Math.min(...s.p.map(next))).toLowerCase();
+  $('list').innerHTML=s.p.map((p,i)=>{const n=next(p);return '<li class="item"><span class="grow">'+esc(p.n)+'<br><span class="muted">Every '+p.e+' days · last '+mdShort(p.l)+'</span></span><span class="due'+(n<0?' bad':'')+'">'+dueT(n)+'</span><button data-i="'+i+'"'+(n<=0?' class="p"':'')+'>Water</button></li>'}).join('')};
+TICK=DRAW;
+$('list').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;s.p[+i].l=today();s.w++;used();DRAW()});
+OPENSET=()=>{$('pe').innerHTML='<span class="k">Plant</span><span class="k">Water every (days)</span>'+s.p.map((p,i)=>'<input data-n="'+i+'" value="'+esc(p.n)+'" maxlength="30" aria-label="Plant name"><input type="number" min="1" data-e="'+i+'" value="'+p.e+'" aria-label="Days between watering">').join('')};
+$('save').addEventListener('click',()=>{s.p.forEach((p,i)=>{const n=document.querySelector('[data-n="'+i+'"]').value.trim();if(n)p.n=n;p.e=Math.max(1,Math.round(num(document.querySelector('[data-e="'+i+'"]').value))||7)});save();$('set').classList.remove('on');DRAW();tileDraw()});
+STAT=()=>'<b>'+s.p.filter(p=>next(p)<=0).length+'</b> of '+s.p.length+' plants need water today.';
+PROLINE=()=>'Pro adds light, repotting and feeding schedules for all your plants';
+{const _D=DRAW;DRAW=()=>{_D();tileDraw()}}
+function topDraw(){
+  const h=new Date().getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+esc(tip);
+}
+function tileDraw(){
+  const t=$('tile');
+  t.innerHTML=s.days.length<3?STAT()+' See Pro <b>→</b>':PROLINE()+' <b>→</b>';
+  t.href=PRO;
+}
+if($('gear'))$('gear').addEventListener('click',()=>{const p=$('set');p.classList.toggle('on');if(p.classList.contains('on'))OPENSET()});
+topDraw();DRAW();tileDraw();
+setInterval(()=>{topDraw();TICK();tileDraw()},60000);
+}
+</script>
+</body>
+</html>

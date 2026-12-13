@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Airbnb Guest Book & House Manual widget</title>
+<meta name="claude:search" content="A small embeddable widget for a free Notion Airbnb guest book and house manual. It shows guests a welcome card with Wi-Fi details they can copy, a host note and a countdown to checkout. Outlined brown card on a transparent background with a tip strip and an upgrade tile. Also called a digital welcome book or rental house manual card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c:light-dark(#9F6B53,#BA856F);--line:light-dark(rgba(159,107,83,.32),rgba(186,133,111,.38));--soft:light-dark(rgba(159,107,83,.08),rgba(186,133,111,.12));--ink:light-dark(#37352F,#E6E3DD);--mute:light-dark(#787774,#9B9A97);--on:light-dark(#fff,#191919);--bad:light-dark(#C4554D,#E06C64)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:transparent}
+body{margin:0;padding:12px;display:flex;justify-content:center;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.card{width:100%;max-width:560px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--c);font-size:13px}
+.top:hover{background:var(--soft)}
+.top b{font-weight:600}.top span:last-child{flex:none;font-weight:600}
+.mid{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0;font:600 30px/1.1 Lora,Georgia,serif;color:var(--c)}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.gear{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--c);cursor:pointer;font-size:16px}
+.bar{height:6px;border-radius:6px;background:var(--soft);margin:14px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li label,.item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.item{cursor:default}
+li input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--c);border-radius:6px;display:grid;place-items:center;margin:0}
+li input[type=checkbox]:checked{background:var(--c)}
+li input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li input[type=checkbox]:checked+span{color:var(--mute);text-decoration:line-through}
+.grow{flex:1}
+.set{display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.set.on{display:flex}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+option{background:Canvas;color:CanvasText}
+textarea{width:100%;resize:vertical}
+.f{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.f input,.f select{width:100%}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:440px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+button{font:600 13px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer;min-height:38px}
+button.p{background:var(--c);color:var(--on)}
+button.x{border:none;min-height:30px;padding:2px 8px;color:var(--mute);font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mt{margin-top:12px}
+.muted{color:var(--mute);font-size:13px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.big{font:600 24px/1.15 Lora,Georgia,serif;color:var(--c)}
+.k{font-size:12px;color:var(--mute)}
+.bad{color:var(--bad)}
+.bot{display:flex;gap:8px;padding:0 16px 16px}
+.tile{flex:1;display:block;padding:11px 14px;border-radius:10px;background:var(--soft);font-size:13px;cursor:pointer}
+.tile b{color:var(--c)}
+.tile:hover{outline:1px solid var(--line)}
+.chip{flex:none;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;color:var(--c)}
+.chip:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+
+.wb{margin-top:14px;display:grid;gap:8px}
+.wf{display:flex;align-items:center;gap:10px}
+.wf code{flex:1;font:600 15px Inter,system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.note{padding:12px;border-radius:10px;background:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="top" id="tip" href="https://notomantra.gumroad.com/l/airbnb-host-os" target="_blank" rel="noopener"><span id="tipText">Hello. Tip loading</span><span>Pro →</span></a>
+  <div class="mid">
+<div class="head">
+  <div><h1 id="nm">Welcome</h1><div class="sub" id="sub">Checkout countdown</div></div>
+  <button class="gear" id="gear" aria-label="Settings">⚙</button>
+</div>
+<div class="wb">
+  <div class="box wf"><div class="grow"><div class="k">Wi-Fi network</div><code id="wn"></code></div><button data-c="wn">Copy</button></div>
+  <div class="box wf"><div class="grow"><div class="k">Password</div><code id="wp"></code></div><button data-c="wp">Copy</button></div>
+  <div class="note" id="nt"></div>
+  <div class="muted" id="msg"></div>
+</div>
+<div class="set" id="set">
+  <label class="f">Place name<input id="sn" maxlength="40"></label>
+  <label class="f">Wi-Fi network<input id="sw" maxlength="40"></label>
+  <label class="f">Wi-Fi password<input id="sp" maxlength="60"></label>
+  <label class="f">Checkout date<input type="date" id="sd"></label>
+  <label class="f">Checkout time<input type="time" id="st"></label>
+  <label class="f" style="flex:1 1 100%">Note to guests<textarea id="so" rows="2" maxlength="240"></textarea></label>
+  <button id="save">Save</button>
+</div>
+  </div>
+  <div class="bot">
+    <a class="tile" id="tile" href="https://notomantra.gumroad.com/l/airbnb-host-os" target="_blank" rel="noopener"></a>
+  </div>
+</div>
+<script>
+{
+const PRO="https://notomantra.gumroad.com/l/airbnb-host-os";
+const TIPS=["Put the Wi-Fi details in the first line guests see. It's the first question.","Write checkout steps as a short list. Guests follow lists.","Add your top 3 local spots. Guests love an insider pick.","Explain the trickiest appliance with one photo, not a paragraph.","Say where spare towels and blankets live before anyone asks.","Thank guests by name in your message. It nudges five star reviews.","Note quiet hours kindly. It protects your neighbor relationships.","Update the manual after every odd question. Each one is a gap."];
+const K="nm-airbnb-guest-book";
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const store=v=>{try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addDays=(i,n)=>{const d=new Date(i+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+const daysTo=i=>Math.round((new Date(i+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const md=i=>{const p=String(i).split('-');return p.length===3?p[1]+'/'+p[2]+'/'+p[0]:''};
+const mdShort=i=>{const p=String(i).split('-');return p.length===3?p[1]+'/'+p[2]:''};
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const money=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+const $=id=>document.getElementById(id);
+let s=load();if(!Array.isArray(s.days))s.days=[];
+const save=()=>store(s);
+const used=()=>{const t=today();if(!s.days.includes(t))s.days.push(t);save();tileDraw()};
+let STAT=()=>'',PROLINE=()=>'',DRAW=()=>{},TICK=()=>{},OPENSET=()=>{};
+const hm=dt=>{const d=new Date(dt);if(isNaN(d))return '';let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+m+' '+ap};
+const dtLabel=dt=>{const d=new Date(dt);return isNaN(d)?'':String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+' '+hm(dt)};
+const until=dt=>{const ms=new Date(dt)-new Date();if(isNaN(ms))return '';if(ms<=0)return 'now';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?d+'d '+h+'h':h?h+'h '+mi+'m':mi+'m'};
+const localDT=(i,t)=>i+'T'+t;
+
+if(!s.g)s.g={n:'The Maple Cottage',w:'MapleCottage_Guest',p:'sunnyporch27',co:localDT(addDays(today(),2),'11:00'),o:'Coffee pods are in the top drawer by the sink. Please start the dishwasher before you go. Enjoy your stay!',mine:false};
+DRAW=()=>{const g=s.g,u=until(g.co);
+  $('nm').textContent='Welcome to '+g.n;
+  $('sub').textContent=u==='now'?'Checkout time has passed · '+dtLabel(g.co):'Checkout in '+u+' · '+dtLabel(g.co);
+  $('wn').textContent=g.w;$('wp').textContent=g.p;$('nt').textContent=g.o;
+  if(!g.mine)$('msg').textContent='Sample details shown. Tap ⚙ to add your own place.'};
+TICK=DRAW;
+document.querySelector('.wb').addEventListener('click',async e=>{const k=e.target.dataset.c;if(!k)return;const b=e.target;
+  try{await navigator.clipboard.writeText($(k).textContent);b.textContent='Copied'}catch(err){b.textContent='Long-press to copy'}
+  used();setTimeout(()=>{b.textContent='Copy'},1800)});
+OPENSET=()=>{const g=s.g,p=g.co.split('T');$('sn').value=g.n;$('sw').value=g.w;$('sp').value=g.p;$('sd').value=p[0];$('st').value=p[1];$('so').value=g.o};
+$('save').addEventListener('click',()=>{const g=s.g;g.n=$('sn').value.trim()||'our place';g.w=$('sw').value.trim();g.p=$('sp').value.trim();if($('sd').value)g.co=localDT($('sd').value,$('st').value||'11:00');g.o=$('so').value.trim();g.mine=true;$('msg').textContent='';used();$('set').classList.remove('on');DRAW()});
+STAT=()=>'Checkout in <b>'+until(s.g.co)+'</b> at '+esc(s.g.n)+'.';
+PROLINE=()=>'Pro turns this card into a full house manual with check-in steps, local picks and rules';
+{const _D=DRAW;DRAW=()=>{_D();tileDraw()}}
+function topDraw(){
+  const h=new Date().getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  $('tipText').innerHTML='<b>'+greet+'.</b> '+esc(tip);
+}
+function tileDraw(){
+  const t=$('tile');
+  t.innerHTML=s.days.length<3?STAT()+' See Pro <b>→</b>':PROLINE()+' <b>→</b>';
+  t.href=PRO;
+}
+if($('gear'))$('gear').addEventListener('click',()=>{const p=$('set');p.classList.toggle('on');if(p.classList.contains('on'))OPENSET()});
+topDraw();DRAW();tileDraw();
+setInterval(()=>{topDraw();TICK();tileDraw()},60000);
+}
+</script>
+</body>
+</html>
